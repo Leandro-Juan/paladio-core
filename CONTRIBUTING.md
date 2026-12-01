@@ -1,74 +1,71 @@
 # Contributing to Paladio Core
 
-**Paladio Core** (`paladio-core`) was created, architected, and engineered by **Leandro Juan** as a core personal flagship project in high-performance C++20 combinatorial optimization and operations research.
+`paladio-core` is the C++20 combinatorial optimization engine behind [Paladio](https://github.com/Leandro-Juan/paladio), created and maintained by **Leandro Juan**. It implements deterministic TCOPTW/TSPTW branch-and-bound routing and budget knapsack solvers, exposed to Python via `pybind11`.
 
-As the sole author and principal architect, **Leandro Juan** directs the project's roadmap, architectural invariants, and design principles.
+## Mirroring and licensing
 
----
+`cpp_core/` inside [`Leandro-Juan/paladio`](https://github.com/Leandro-Juan/paladio) is the source of truth and is automatically mirrored to [`Leandro-Juan/paladio-core`](https://github.com/Leandro-Juan/paladio-core) by `.github/workflows/sync_core.yml`.
 
-## 1. Project Invariants & Architectural Mandates
+- **License:** `cpp_core/` is licensed under **Apache-2.0** (see [LICENSE](LICENSE)). Keep this directory completely free of AGPL-only code and `backend/app/` coupling.
+- **DCO 1.1:** Every commit must carry a `Signed-off-by` line (`git commit -s`), certifying the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Only submit code you wrote or have the right to submit under Apache-2.0; if you use AI tools to write code, you remain responsible for understanding and explaining every line in review.
+- **Conventional Commits:** Prefix commit messages with `feat:`, `fix:`, `perf:`, `refactor:`, `docs:`, `test:`, or `build:` to match the monorepo release workflow.
 
-Any proposed improvements or pull requests must strictly adhere to the project's architectural invariants:
+## Engineering invariants
 
-1. **Deterministic Rigor**: Core routing algorithms must yield identical, deterministic outputs across executions for identical input topologies and constraints.
-2. **Zero Dynamic Heap Allocations in Hot Loops**: The inner Branch & Bound recursion must remain completely free of dynamic allocations (`malloc`, `new`, `std::vector::push_back`). Recursion state must reside on contiguous stack memory (`std::array`, fixed-size buffers, bitmasks).
-3. **Memory Safety & Clean Sanitizers**: All C++ code must compile warning-free under `-Wall -Wextra -Werror` and pass AddressSanitizer (ASan), LeakSanitizer (LSan), and UndefinedBehaviorSanitizer (UBSan) with zero leaks or errors.
-4. **Operations Research Soundness**: Any new pruning heuristic must be mathematically justified and documented (whether it is an admissible relaxation or a guided heuristic).
-5. **No AI-Generated Slop**: Contributions must demonstrate deep understanding of modern C++20 systems programming and operations research principles.
+1. **Deterministic output:** Identical input topologies and constraints must produce identical routes across runs and platforms.
+2. **Zero heap allocations in hot loops:** The inner Branch & Bound recursion (`SearchState` in `src/engine.cpp`) must use stack-allocated fixed buffers (`std::array`, bitmasks) with no `malloc`, `new`, or `std::vector::push_back`.
+3. **Warning-free and sanitizer-clean:** Code must compile with zero warnings under `-Wall -Wextra -Werror` and pass AddressSanitizer and UndefinedBehaviorSanitizer (`-fsanitize=address,undefined`, which also enables LeakSanitizer on Linux) on both GCC and Clang.
+4. **Operations research soundness:** New pruning rules or bounds must be mathematically justified in comments (admissible relaxation vs. heuristic) and backed by benchmark numbers.
+5. **Keep Python stubs in sync:** If you change `src/bindings.cpp`, update `src/paladio_core.pyi` (and `backend/paladio_core.pyi` in the Paladio monorepo).
 
----
-
-## 2. Development & Local Testing Workflow
+## Build and test workflow
 
 ### Prerequisites
-- Modern C++ compiler supporting **C++20** (GCC 12+, Clang 16+, MSVC 2022+)
-- CMake 3.20+
-- Python 3.10+
-- Ninja (recommended)
 
-### Building Native C++ with AddressSanitizer
+- C++20 compiler (GCC 12+, Clang 16+, or MSVC 2022+)
+- CMake 3.20+ (Ninja recommended)
+- Python 3.10+ (`scikit-build-core` handles extension builds; FetchContent pulls `pybind11` and `GoogleTest`)
+
+### 1. Native C++ tests with ASan and UBSan
+
+Disable Python bindings (`-DPALADIO_BUILD_PYTHON=OFF`) during sanitizer builds so CPython's memory pools do not trigger false positives, matching `.github/workflows/ci.yml`:
+
 ```bash
-# Configure with test suite and AddressSanitizer enabled
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DPALADIO_BUILD_TESTS=ON -DPALADIO_ENABLE_SANITIZERS=ON
-
-# Compile GoogleTest suite and core library
-cmake --build build -j$(nproc)
-
-# Run GoogleTest test suite with full failure diagnostics
+cmake -B build -S . -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DPALADIO_BUILD_TESTS=ON \
+  -DPALADIO_ENABLE_SANITIZERS=ON \
+  -DPALADIO_BUILD_PYTHON=OFF
+cmake --build build --target paladio_tests -j"$(nproc)"
 ctest --test-dir build --output-on-failure
 ```
 
-### Building Python Bindings in Release Mode
-```bash
-# Build the Python extension module in Release mode
-cmake -B build_release -S . -DCMAKE_BUILD_TYPE=Release -DPALADIO_BUILD_PYTHON=ON
-cmake --build build_release -j$(nproc)
+### 2. Python bindings and pytest
 
-# Run Python test suite
-PYTHONPATH=build_release pytest tests/python/ -v
+Build and test the `paladio_core` Python extension in Release mode via `scikit-build-core` (pass `-Ccmake.define.PALADIO_ENABLE_NATIVE=ON` only for local `-march=native` builds):
+
+```bash
+pip install -e ".[test]"
+pytest tests/python/ -q
 ```
 
----
+When working inside the Paladio monorepo, verify backend integration against the compiled binary rather than the default Python mock:
 
-## 3. Formatting & Standards
+```bash
+(cd ../backend && MOCK_PALADIO_CORE=0 pytest tests/test_bridge.py -q)
+```
 
-We enforce strict formatting rules:
-- C++ formatting via `.clang-format`:
-  ```bash
-  clang-format -i include/paladio/*.hpp src/*.cpp tests/cpp/*.cpp tests/cpp/*.hpp
-  ```
-- Python formatting:
-  ```bash
-  ruff format tests/python/
-  ruff check tests/python/
-  ```
+## Formatting and linting
 
----
+Format C++ sources using `.clang-format` (avoid globbing `tests/cpp/*.hpp` so auto-generated fixture headers such as `tests/cpp/real_pois_data.hpp` stay untouched) and check Python tests with `ruff`:
 
-## 4. Submitting Contributions
+```bash
+clang-format -i include/paladio/*.hpp src/*.cpp tests/cpp/*.cpp
+ruff check tests/python/ && ruff format --check tests/python/
+```
 
-All contributions are subject to final review and approval by **Leandro Juan**:
-1. Open an issue first to discuss substantial architectural or algorithmic modifications.
-2. Fork the repository and create your feature branch (`git checkout -b feat/my-improvement`).
-3. Ensure both C++ tests (`ctest`) and Python tests (`pytest`) pass with zero errors.
-4. Open a Pull Request with a clear, technical description of your change and benchmark impact.
+## Submitting contributions
+
+1. Open an issue in [`Leandro-Juan/paladio`](https://github.com/Leandro-Juan/paladio/issues) first to discuss substantial algorithmic, constraint, or API changes.
+2. Fork and branch from `main` (`feat/…`, `fix/…`, `perf/…`).
+3. Ensure `ctest` (under ASan/UBSan) and `pytest` pass, sign every commit with `git commit -s`, and include benchmark numbers for solver changes in your PR description.
