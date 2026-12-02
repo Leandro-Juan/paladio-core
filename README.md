@@ -128,14 +128,23 @@ pois = [
 ]
 
 # 2. Flattened transit matrices (NxN durations in mins, costs in currency)
-durations = np.array([0, 15, 20, 15,  15, 0, 10, 20,  20, 10, 0, 15,  15, 20, 15, 0], dtype=np.int32)
-costs = np.array([0.0, 2.5, 3.0, 2.5,  2.5, 0.0, 1.5, 3.0,  3.0, 1.5, 0.0, 2.5,  2.5, 3.0, 2.5, 0.0], dtype=np.float64)
+durations = np.array(
+    [0, 15, 20, 15, 15, 0, 10, 20, 20, 10, 0, 15, 15, 20, 15, 0], dtype=np.int32
+)
+costs = np.array(
+    [0.0, 2.5, 3.0, 2.5, 2.5, 0.0, 1.5, 3.0, 3.0, 1.5, 0.0, 2.5, 2.5, 3.0, 2.5, 0.0],
+    dtype=np.float64,
+)
 
 # 3. Configure constraints & solve
-config = paladio_core.OptimizationConfig(max_budget=100.0, start_node_index=0, end_node_index=3, end_time_limit=1080)
+config = paladio_core.OptimizationConfig(
+    max_budget=100.0, start_node_index=0, end_node_index=3, end_time_limit=1080
+)
 result = paladio_core.optimize_itinerary(pois, durations, costs, config)
 
-print(f"Optimal Path: {result.path} | Score: {result.total_score:.1f} | Cost: {result.total_cost}€ | Time: {result.total_time}m")
+print(
+    f"Optimal Path: {result.path} | Score: {result.total_score:.1f} | Cost: {result.total_cost}€ | Time: {result.total_time}m"
+)
 ```
 
 ---

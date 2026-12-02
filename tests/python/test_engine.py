@@ -99,9 +99,9 @@ def test_optimization_finds_valid_path(generate_complex_graph, default_config, c
     time.perf_counter()
 
     # Assert
-    assert (
-        len(result.path) > 0
-    ), "Expected a valid path to be found, but got 0 nodes visited."
+    assert len(result.path) > 0, (
+        "Expected a valid path to be found, but got 0 nodes visited."
+    )
     assert result.total_cost <= default_config.max_budget
 
 
@@ -115,9 +115,9 @@ def test_optimization_respects_budget(generate_complex_graph, default_config):
 
     # Assert
     assert len(result.path) > 0, "Path must be found to test budget."
-    assert (
-        result.total_cost <= default_config.max_budget
-    ), f"Expected cost <= {default_config.max_budget}, got {result.total_cost}"
+    assert result.total_cost <= default_config.max_budget, (
+        f"Expected cost <= {default_config.max_budget}, got {result.total_cost}"
+    )
 
 
 def test_optimization_returns_to_base(generate_complex_graph, default_config):
@@ -169,9 +169,9 @@ def test_optimization_unfeasible_scenario(generate_complex_graph, default_config
     result = paladio_core.optimize_itinerary(pois, durations, costs, default_config)
 
     # Assert
-    assert (
-        len(result.path) == 0
-    ), f"Expected empty path due to unfeasible constraints, got path of length {len(result.path)}"
+    assert len(result.path) == 0, (
+        f"Expected empty path due to unfeasible constraints, got path of length {len(result.path)}"
+    )
     assert result.total_cost == 0.0
     assert result.total_score == 0.0
 

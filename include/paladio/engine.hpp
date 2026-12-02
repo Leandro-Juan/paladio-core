@@ -221,10 +221,10 @@ struct OptimizationResult {
  * @complexity Worst-case @f$ O(N!) @f$; average pruned complexity is orders of magnitude smaller
  * (@f$ > 99.999\% @f$ state space reduction via knapsack bounding and dominance pruning).
  */
-[[nodiscard]] OptimizationResult optimize_itinerary(const std::vector<POI> &pois,
-                                                    const int *transit_durations,
-                                                    const double *transit_costs,
-                                                    const OptimizationConfig &config);
+[[nodiscard]] OptimizationResult optimize_itinerary(const std::vector<POI>& pois,
+                                                    const int* transit_durations,
+                                                    const double* transit_costs,
+                                                    const OptimizationConfig& config);
 
 /**
  * @brief Computes an untangled, minimal-duration TSP tour over n nodes.
@@ -243,7 +243,7 @@ struct OptimizationResult {
  * @param fixed_end Whether the end node is strictly fixed at the end of the tour.
  * @return std::vector<int> Optimized permutation of node indices of length n.
  */
-[[nodiscard]] std::vector<int> solve_tsp_tour(const int *transit_durations, int n,
+[[nodiscard]] std::vector<int> solve_tsp_tour(const int* transit_durations, int n,
                                               int start_node = 0, int end_node = -1,
                                               bool fixed_end = false);
 
@@ -267,9 +267,9 @@ struct OptimizationResult {
  * @param penalty_weight Multiplier for quadratic lateness/earliness penalties (default 100.0).
  * @return std::vector<int> Optimized permutation of node indices of length n.
  */
-[[nodiscard]] std::vector<int> solve_tsptw(const int *transit_durations, int n,
-                                           const int *dwell_times, const int *window_starts,
-                                           const int *window_ends, int start_node = 0,
+[[nodiscard]] std::vector<int> solve_tsptw(const int* transit_durations, int n,
+                                           const int* dwell_times, const int* window_starts,
+                                           const int* window_ends, int start_node = 0,
                                            int end_node = -1, bool fixed_end = false,
                                            double penalty_weight = 100.0);
 
@@ -282,9 +282,9 @@ struct OptimizationResult {
  * @param config Solver constraints.
  * @return OptimizationResult Optimal itinerary result.
  */
-inline OptimizationResult optimize_itinerary(const std::vector<POI> &pois,
-                                             const std::vector<TransitInfo> &transit_times,
-                                             const OptimizationConfig &config) {
+inline OptimizationResult optimize_itinerary(const std::vector<POI>& pois,
+                                             const std::vector<TransitInfo>& transit_times,
+                                             const OptimizationConfig& config) {
   std::vector<int> durations(transit_times.size());
   std::vector<double> costs(transit_times.size());
   for (size_t i = 0; i < transit_times.size(); ++i) {

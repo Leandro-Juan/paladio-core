@@ -82,7 +82,6 @@ class POI:
         category_id: int = 255,
     ) -> None:
         """Constructs a POI and automatically pre-computes meal classification flags."""
-        ...
 
 class OptimizationConfig:
     """Global constraints, bounding budgets, and human-realism parameters for the solver.
@@ -212,7 +211,6 @@ def optimize_itinerary(
         ValueError: If N > 64, if transit arrays have mismatched lengths or are not 1D,
                     or if start/end node indices are out of bounds.
     """
-    ...
 
 def solve_tsp_tour(
     durations: npt.NDArray[np.int32] | Any,
@@ -225,7 +223,6 @@ def solve_tsp_tour(
 
     Releases GIL during computation.
     """
-    ...
 
 def solve_tsptw(
     durations: npt.NDArray[np.int32] | Any,
@@ -242,4 +239,3 @@ def solve_tsptw(
 
     Releases GIL during computation.
     """
-    ...

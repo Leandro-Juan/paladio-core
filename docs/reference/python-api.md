@@ -40,7 +40,7 @@ class POI:
         earliest_time: int,
         latest_time: int,
         duration: int,
-        is_mandatory: bool = False
+        is_mandatory: bool = False,
     ) -> None: ...
 
     # Attributes
@@ -89,7 +89,7 @@ class OptimizationConfig:
         min_meal_spacing: int = 180,
         monotony_threshold: int = 2,
         monotony_multiplier: float = 0.5,
-        timeout_ms: int = 5000
+        timeout_ms: int = 5000,
     ) -> None: ...
 ```
 
@@ -114,7 +114,7 @@ def optimize_itinerary(
     pois: List[POI],
     durations: np.ndarray,
     costs: np.ndarray,
-    config: OptimizationConfig
+    config: OptimizationConfig,
 ) -> OptimizationResult: ...
 ```
 

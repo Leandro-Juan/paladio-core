@@ -53,14 +53,14 @@ struct SearchState {
 struct MemoKey {
   uint64_t mask;  ///< Bitmask of visited nodes.
   int node;       ///< Current head vertex index.
-  bool operator==(const MemoKey &o) const { return mask == o.mask && node == o.node; }
+  bool operator==(const MemoKey& o) const { return mask == o.mask && node == o.node; }
 };
 
 /**
  * @brief Hash function for @ref MemoKey using Golden Ratio bitwise mixing.
  */
 struct MemoKeyHash {
-  size_t operator()(const MemoKey &k) const {
+  size_t operator()(const MemoKey& k) const {
     size_t seed = 0;
     seed ^= std::hash<uint64_t>()(k.mask) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
     seed ^= std::hash<int>()(k.node) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
@@ -118,8 +118,8 @@ constexpr double INF = std::numeric_limits<double>::infinity();
  * @complexity @f$ O(U) @f$ where @f$ U \le N @f$ is the number of remaining unvisited nodes.
  */
 inline double calculate_optimistic_bound(uint64_t visited_mask, int current_time,
-                                         int end_time_limit, const POI *pois,
-                                         const int *sorted_pois_by_density, int min_transit_global,
+                                         int end_time_limit, const POI* pois,
+                                         const int* sorted_pois_by_density, int min_transit_global,
                                          int n) {
   int remaining_time = end_time_limit - current_time;
   if (remaining_time <= 0)
@@ -199,12 +199,12 @@ inline double calculate_optimistic_bound(uint64_t visited_mask, int current_time
  *
  * @throws TimeoutException When wall-clock execution time exceeds @p config.timeout_ms.
  */
-void dfs(int u, SearchState &state, const POI *pois, const int *transit_durations,
-         const double *transit_costs, const OptimizationConfig &config,
-         const int *sorted_pois_by_density, const int *density_rank, int min_transit_global, int n,
-         std::unordered_map<MemoKey, std::vector<MemoEntry>, MemoKeyHash> &memo,
-         uint64_t global_mandatory_mask, OptimizationResult &best_result,
-         const std::chrono::steady_clock::time_point &start_time, uint64_t &node_eval_count) {
+void dfs(int u, SearchState& state, const POI* pois, const int* transit_durations,
+         const double* transit_costs, const OptimizationConfig& config,
+         const int* sorted_pois_by_density, const int* density_rank, int min_transit_global, int n,
+         std::unordered_map<MemoKey, std::vector<MemoEntry>, MemoKeyHash>& memo,
+         uint64_t global_mandatory_mask, OptimizationResult& best_result,
+         const std::chrono::steady_clock::time_point& start_time, uint64_t& node_eval_count) {
   node_eval_count++;
   if (config.max_nodes_expanded > 0 && node_eval_count >= config.max_nodes_expanded) {
     throw TimeoutException();
@@ -218,10 +218,10 @@ void dfs(int u, SearchState &state, const POI *pois, const int *transit_duration
   }
 
   MemoKey key{state.visited_mask, u};
-  auto &bucket = memo[key];
+  auto& bucket = memo[key];
 
   for (auto it = bucket.begin(); it != bucket.end();) {
-    auto &m = *it;
+    auto& m = *it;
 
     bool old_dominates =
         (state.current_time >= m.current_time && state.current_cost >= m.current_cost &&
@@ -602,9 +602,9 @@ void dfs(int u, SearchState &state, const POI *pois, const int *transit_duration
  * 6. Gracefully catches @ref TimeoutException to return the incumbent best solution when timeout is
  * hit.
  */
-OptimizationResult optimize_itinerary(const std::vector<POI> &pois, const int *transit_durations,
-                                      const double *transit_costs,
-                                      const OptimizationConfig &config) {
+OptimizationResult optimize_itinerary(const std::vector<POI>& pois, const int* transit_durations,
+                                      const double* transit_costs,
+                                      const OptimizationConfig& config) {
   if (pois.empty()) {
     OptimizationResult empty_result;
     empty_result.total_cost = 0.0;
@@ -683,9 +683,9 @@ OptimizationResult optimize_itinerary(const std::vector<POI> &pois, const int *t
   auto start_time = std::chrono::steady_clock::now();
   uint64_t node_eval_count = 0;
 
-  const POI *pois_ptr = pois.data();
-  const int *sorted_pois_ptr = sorted_pois_by_density.data();
-  const int *density_rank_ptr = density_rank.data();
+  const POI* pois_ptr = pois.data();
+  const int* sorted_pois_ptr = sorted_pois_by_density.data();
+  const int* density_rank_ptr = density_rank.data();
 
   int start_idx = config.start_node_index.value_or(-1);
 
@@ -750,7 +750,7 @@ OptimizationResult optimize_itinerary(const std::vector<POI> &pois, const int *t
       dfs(start_node, state, pois_ptr, transit_durations, transit_costs, config, sorted_pois_ptr,
           density_rank_ptr, min_transit_global, n, memo, global_mandatory_mask, best_result,
           start_time, node_eval_count);
-    } catch (const TimeoutException &) {
+    } catch (const TimeoutException&) {
       best_result.timed_out = true;
       break;
     }
@@ -768,7 +768,7 @@ OptimizationResult optimize_itinerary(const std::vector<POI> &pois, const int *t
   return best_result;
 }
 
-std::vector<int> solve_tsp_tour(const int *transit_durations, int n, int start_node, int end_node,
+std::vector<int> solve_tsp_tour(const int* transit_durations, int n, int start_node, int end_node,
                                 bool fixed_end) {
   if (n <= 0) {
     return {};
@@ -793,7 +793,7 @@ std::vector<int> solve_tsp_tour(const int *transit_durations, int n, int start_n
 
   auto get_dist = [&](int u, int v) -> int { return transit_durations[u * n + v]; };
 
-  auto compute_tour_duration = [&](const std::vector<int> &tour) -> int64_t {
+  auto compute_tour_duration = [&](const std::vector<int>& tour) -> int64_t {
     int64_t total = 0;
     for (size_t k = 0; k + 1 < tour.size(); ++k) {
       total += get_dist(tour[k], tour[k + 1]);
@@ -951,8 +951,8 @@ std::vector<int> solve_tsp_tour(const int *transit_durations, int n, int start_n
   return best_global_tour;
 }
 
-std::vector<int> solve_tsptw(const int *transit_durations, int n, const int *dwell_times,
-                             const int *window_starts, const int *window_ends, int start_node,
+std::vector<int> solve_tsptw(const int* transit_durations, int n, const int* dwell_times,
+                             const int* window_starts, const int* window_ends, int start_node,
                              int end_node, bool fixed_end, double penalty_weight) {
   if (n <= 0) {
     return {};
@@ -978,7 +978,7 @@ std::vector<int> solve_tsptw(const int *transit_durations, int n, const int *dwe
   auto get_dist = [&](int u, int v) -> int { return transit_durations[u * n + v]; };
 
   // Forward timeline cost evaluator: transit + penalty for late arrival beyond window_end
-  auto evaluate_tour_cost = [&](const std::vector<int> &tour) -> double {
+  auto evaluate_tour_cost = [&](const std::vector<int>& tour) -> double {
     int total_transit = 0;
     double total_penalty = 0.0;
 
@@ -1125,7 +1125,7 @@ std::vector<int> solve_tsptw(const int *transit_durations, int n, const int *dwe
 
   int max_idx = effective_fixed_end ? (n - 2) : (n - 1);
 
-  for (auto &tour : initial_tours) {
+  for (auto& tour : initial_tours) {
     bool improved = true;
     int iterations = 0;
     while (improved && iterations < 100) {

@@ -25,7 +25,7 @@ protected:
   OptimizationConfig config;
   std::vector<std::string> names;
 
-  void write_result_to_json(const OptimizationResult &result) {
+  void write_result_to_json(const OptimizationResult& result) {
     std::ofstream out("real_itinerary_output.json");
     ASSERT_TRUE(out.is_open()) << "Failed to open real_itinerary_output.json for writing.";
 

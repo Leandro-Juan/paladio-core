@@ -16,7 +16,7 @@ config = paladio_core.OptimizationConfig(
     # After 240 minutes (4 hours) of continuous activity without rest:
     max_active_time_before_fatigue=240,
     # Subsequent POI scores are penalized by 40% (multiplier 0.60):
-    fatigue_penalty_multiplier=0.60
+    fatigue_penalty_multiplier=0.60,
 )
 ```
 
@@ -33,12 +33,11 @@ To guarantee a realistic day, travelers need scheduled meals at appropriate hour
 config = paladio_core.OptimizationConfig(
     max_budget=200.0,
     # Circadian deadlines (in minutes from midnight):
-    breakfast_deadline=660,   # Must reach breakfast by 11:00 AM (minute 660)
-    lunch_deadline=870,       # Must reach lunch by 14:30 PM (minute 870)
-    dinner_deadline=1290,     # Must reach dinner by 21:30 PM (minute 1290)
-    
+    breakfast_deadline=660,  # Must reach breakfast by 11:00 AM (minute 660)
+    lunch_deadline=870,  # Must reach lunch by 14:30 PM (minute 870)
+    dinner_deadline=1290,  # Must reach dinner by 21:30 PM (minute 1290)
     # Minimum required spacing between meals (in minutes):
-    min_meal_spacing=180      # At least 3 hours between meals
+    min_meal_spacing=180,  # At least 3 hours between meals
 )
 ```
 
@@ -56,7 +55,7 @@ config = paladio_core.OptimizationConfig(
     # Maximum allowed waiting time before an attraction opens (minutes):
     max_idle_time=45,
     # Score penalty deducted per 15 minutes of idle waiting:
-    idle_time_penalty_rate=0.75
+    idle_time_penalty_rate=0.75,
 )
 ```
 
@@ -72,6 +71,6 @@ config = paladio_core.OptimizationConfig(
     # Visits beyond the 2nd attraction of the same category suffer diminishing returns:
     monotony_threshold=2,
     # Score multiplier applied to subsequent visits:
-    monotony_multiplier=0.50
+    monotony_multiplier=0.50,
 )
 ```

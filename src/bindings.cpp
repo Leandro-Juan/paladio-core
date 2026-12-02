@@ -96,10 +96,10 @@ PYBIND11_MODULE(paladio_core, m) {
   // FFI speed
   m.def(
       "optimize_itinerary",
-      [](const std::vector<POI> &pois,
+      [](const std::vector<POI>& pois,
          py::array_t<int, py::array::c_style | py::array::forcecast> durations,
          py::array_t<double, py::array::c_style | py::array::forcecast> costs,
-         const OptimizationConfig &config) {
+         const OptimizationConfig& config) {
         py::buffer_info dur_buf = durations.request();
         py::buffer_info cost_buf = costs.request();
 
@@ -116,8 +116,8 @@ PYBIND11_MODULE(paladio_core, m) {
               "the number of POIs.");
         }
 
-        int *d_ptr = static_cast<int *>(dur_buf.ptr);
-        double *c_ptr = static_cast<double *>(cost_buf.ptr);
+        int* d_ptr = static_cast<int*>(dur_buf.ptr);
+        double* c_ptr = static_cast<double*>(cost_buf.ptr);
 
         // Release GIL for the core C++ loop to allow Python concurrent execution
         OptimizationResult result;
@@ -145,7 +145,7 @@ PYBIND11_MODULE(paladio_core, m) {
         if (dur_buf.shape[0] != static_cast<py::ssize_t>(expected_size)) {
           throw py::value_error("Transit matrix must have size exactly equal to N*N.");
         }
-        const int *d_ptr = static_cast<const int *>(dur_buf.ptr);
+        const int* d_ptr = static_cast<const int*>(dur_buf.ptr);
 
         std::vector<int> result;
         {
@@ -192,10 +192,10 @@ PYBIND11_MODULE(paladio_core, m) {
               "dwell_times, window_starts, and window_ends must have size equal to N.");
         }
 
-        const int *d_ptr = static_cast<const int *>(dur_buf.ptr);
-        const int *dwell_ptr = static_cast<const int *>(dwell_buf.ptr);
-        const int *win_s_ptr = static_cast<const int *>(win_s_buf.ptr);
-        const int *win_e_ptr = static_cast<const int *>(win_e_buf.ptr);
+        const int* d_ptr = static_cast<const int*>(dur_buf.ptr);
+        const int* dwell_ptr = static_cast<const int*>(dwell_buf.ptr);
+        const int* win_s_ptr = static_cast<const int*>(win_s_buf.ptr);
+        const int* win_e_ptr = static_cast<const int*>(win_e_buf.ptr);
 
         std::vector<int> result;
         {

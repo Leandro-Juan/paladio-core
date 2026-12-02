@@ -24,6 +24,7 @@ pip install .
 Verify the installation:
 ```python
 import paladio_core
+
 print(paladio_core.__doc__)
 ```
 
@@ -48,21 +49,16 @@ import paladio_core
 pois = [
     # Node 0: Hotel (Start/End location)
     paladio_core.POI(paladio_core.NodeType.HOTEL, 0.0, 0.0, 480, 1440, 0),
-    
     # Node 1: Famous Museum
     paladio_core.POI(paladio_core.NodeType.ATTRACTION, 20.0, 100.0, 540, 1080, 90),
-    
     # Node 2: Historic Cathedral
     paladio_core.POI(paladio_core.NodeType.ATTRACTION, 10.0, 75.0, 600, 1140, 45),
-    
     # Node 3: Lunch Bistro
     paladio_core.POI(paladio_core.NodeType.RESTAURANT_LUNCH, 30.0, 60.0, 720, 900, 60),
-    
     # Node 4: Scenic Park
     paladio_core.POI(paladio_core.NodeType.ATTRACTION, 0.0, 40.0, 480, 1200, 45),
-    
     # Node 5: Hotel (Return destination)
-    paladio_core.POI(paladio_core.NodeType.HOTEL, 0.0, 0.0, 480, 1440, 0)
+    paladio_core.POI(paladio_core.NodeType.HOTEL, 0.0, 0.0, 480, 1440, 0),
 ]
 ```
 
@@ -78,24 +74,30 @@ import numpy as np
 n = len(pois)
 
 # NxN transit duration in minutes
-durations_2d = np.array([
-    [ 0, 15, 20, 25, 30,  0],
-    [15,  0, 10, 15, 20, 15],
-    [20, 10,  0, 15, 25, 20],
-    [25, 15, 15,  0, 15, 25],
-    [30, 20, 25, 15,  0, 30],
-    [ 0, 15, 20, 25, 30,  0]
-], dtype=np.int32)
+durations_2d = np.array(
+    [
+        [0, 15, 20, 25, 30, 0],
+        [15, 0, 10, 15, 20, 15],
+        [20, 10, 0, 15, 25, 20],
+        [25, 15, 15, 0, 15, 25],
+        [30, 20, 25, 15, 0, 30],
+        [0, 15, 20, 25, 30, 0],
+    ],
+    dtype=np.int32,
+)
 
 # NxN transit cost in currency
-costs_2d = np.array([
-    [0.0, 2.0, 3.0, 3.5, 4.0, 0.0],
-    [2.0, 0.0, 1.5, 2.0, 3.0, 2.0],
-    [3.0, 1.5, 0.0, 2.0, 3.5, 3.0],
-    [3.5, 2.0, 2.0, 0.0, 2.5, 3.5],
-    [4.0, 3.0, 3.5, 2.5, 0.0, 4.0],
-    [0.0, 2.0, 3.0, 3.5, 4.0, 0.0]
-], dtype=np.float64)
+costs_2d = np.array(
+    [
+        [0.0, 2.0, 3.0, 3.5, 4.0, 0.0],
+        [2.0, 0.0, 1.5, 2.0, 3.0, 2.0],
+        [3.0, 1.5, 0.0, 2.0, 3.5, 3.0],
+        [3.5, 2.0, 2.0, 0.0, 2.5, 3.5],
+        [4.0, 3.0, 3.5, 2.5, 0.0, 4.0],
+        [0.0, 2.0, 3.0, 3.5, 4.0, 0.0],
+    ],
+    dtype=np.float64,
+)
 
 durations = durations_2d.flatten()
 costs = costs_2d.flatten()
@@ -108,11 +110,11 @@ costs = costs_2d.flatten()
 ```python
 # Configure optimization parameters
 config = paladio_core.OptimizationConfig(
-    max_budget=150.0,       # Maximum allowable total cost (transit + POI fees)
-    start_node_index=0,     # Must begin at Node 0 (Hotel)
-    end_node_index=5,       # Must end at Node 5 (Hotel)
-    end_time_limit=1140,    # Tour must finish before 19:00 (minute 1140)
-    lunch_deadline=840      # Lunch must be visited by 14:00 (minute 840)
+    max_budget=150.0,  # Maximum allowable total cost (transit + POI fees)
+    start_node_index=0,  # Must begin at Node 0 (Hotel)
+    end_node_index=5,  # Must end at Node 5 (Hotel)
+    end_time_limit=1140,  # Tour must finish before 19:00 (minute 1140)
+    lunch_deadline=840,  # Lunch must be visited by 14:00 (minute 840)
 )
 
 # Run solver
